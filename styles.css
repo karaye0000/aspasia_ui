@@ -35,13 +35,6 @@
 .text-placeholder{color:var(--muted);border:1px dashed var(--stroke);border-radius:12px;padding:12px;font-size:13px}.intro .text-placeholder{margin-top:12px;min-height:62px;display:grid;align-items:center}
 .interest[aria-pressed=true]{background:var(--soft);border-color:var(--accent)}.interest[aria-pressed=true]::before{content:'✓';margin-right:5px}
 
-#preferences header{position:relative;isolation:isolate;overflow:hidden;padding-inline:20px}
-#preferences header::before{
-  content:"";pointer-events:none;position:absolute;z-index:-1;inset:-12px -18px 0 42%;
-  background:repeating-linear-gradient(154deg,#555 0 1px,transparent 1px 9px);
-  mask-image:linear-gradient(90deg,transparent,#000);opacity:.28
-}
-#preferences[data-child] header::before{display:none}
 #preferences .brand{margin:0;font-size:19px;font-weight:500;line-height:1.2}
 #preferences .prefs-scroll{padding:21px 20px;gap:22px}
 #preferences .prefs-footer{padding:12px 20px 16px}
@@ -52,7 +45,7 @@
 [hidden]{display:none!important}
 #chat .chat-body{position:relative;isolation:isolate;overflow:auto;min-height:0;gap:14px}
 #chat .opening{margin-top:auto;display:grid;gap:15px}
-#chat{background-image:url("assets/sfondo-ui-aspasia.png");background-position:center;background-size:cover;background-repeat:no-repeat}
+.app-screen:not([data-child]){background:url("assets/sfondo-ui-aspasia.png") center / cover no-repeat var(--surface)}
 #chat .composer{margin:8px 16px 16px;background:#282828}
 #chat .bubble{width:fit-content;overflow-wrap:anywhere}
 #chat .turn{display:grid;gap:8px}
@@ -113,6 +106,14 @@
   -webkit-touch-callout:none;
   -webkit-tap-highlight-color:transparent;
 }
+#chat:has(.composer[data-recording=pointer]),
+#chat:has(.composer[data-recording=pointer]) *,
+#chat .status,
+#chat .voice-mark{
+  user-select:none;
+  -webkit-user-select:none;
+  -webkit-touch-callout:none;
+}
 #chat .composer[data-recording=pointer] [data-action=mic]{outline:none}
 #chat .composer[data-recording] [data-action=mic]{border-radius:50%;min-height:37px;background:#fafafa;color:#151515}
 @keyframes recording-wave{from{transform:scaleY(.5)}to{transform:scaleY(1)}}
@@ -120,7 +121,8 @@
 
 /* The app fills the viewport. Only content columns are constrained. */
 :root{--content:760px;--gutter:clamp(16px,4vw,36px);color-scheme:dark}
-body{background:#1a1a1a;touch-action:pan-x pan-y}
+body{background:#1a1a1a}
+html,body,.app-screen .body,#chat textarea,#chat .language-list,#popup{touch-action:pan-x pan-y}
 h1,h2,h3,p{margin:0}
 button,textarea,input{font:inherit}
 button{cursor:pointer}
@@ -128,10 +130,9 @@ button:disabled{opacity:.55;cursor:default}
 button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 .app-screen{height:100vh;height:100dvh;width:100%;border:0;border-radius:0}
 .app-screen header{padding-inline:max(var(--gutter),calc((100% - var(--content))/2));min-height:64px}
-#chat{background-size:cover;background-position:center}
 @media(min-width:700px){
-  #chat{position:relative;isolation:isolate;background-image:none}
-  #chat:not([data-child])::before{
+  .app-screen:not([data-child]){position:relative;isolation:isolate;background-image:none}
+  .app-screen:not([data-child])::before{
     content:"";position:absolute;inset:0 0 0 31%;z-index:-1;pointer-events:none;
     background:url("assets/sfondo-ui-aspasia.png") right center / cover no-repeat;
     mask-image:linear-gradient(to right,transparent,#000 43%);
@@ -147,7 +148,6 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px soli
 #chat .composer:focus-within{border-color:var(--muted)}
 .app-screen{--composer:#282828;--menu:#272727;--selected:#454545;--line:#888}
 .app-screen[data-child],body[data-child] #popup{color-scheme:light;--surface:#fff;--ink:#1d1d1d;--muted:#525252;--stroke:#888;--accent:#242424;--on:#fff;--soft:#f1f1f1;--composer:#fff;--menu:#fff;--selected:#e4e4e4;--line:#747474;--radius:21px}
-#chat[data-child]{background-image:none;background-color:#fff}
 #chat[data-child] header{background:#fff}
 #chat .language-list{background:var(--menu);border-color:var(--stroke)}
 #chat .language-list button:is([aria-pressed=true],:hover,:focus-visible),#chat .response-actions .icon[aria-pressed=true]{background:var(--selected)}

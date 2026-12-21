@@ -336,7 +336,11 @@ input.addEventListener('keydown', event => {
 window.addEventListener('resize', sizeInput);
 
 function startRecording(source) {
-  if (recording) return;
+  if (recording !== null) return;
+  if (source !== 'keyboard') {
+    input.blur();
+    window.getSelection()?.removeAllRanges();
+  }
   recording = source;
   form.setAttribute('data-recording', source === 'keyboard' ? 'keyboard' : 'pointer');
   form.querySelector('.voice-mark').hidden = false;
@@ -345,7 +349,9 @@ function startRecording(source) {
 }
 
 async function endRecording(complete) {
-  if (!recording) return;
+  if (recording === null) return;
+  const fromKeyboard = recording === 'keyboard';
+  if (!fromKeyboard) window.getSelection()?.removeAllRanges();
   recording = null;
   form.removeAttribute('data-recording');
   form.querySelector('.voice-mark').hidden = true;
@@ -353,14 +359,35 @@ async function endRecording(complete) {
   mic.setAttribute('aria-pressed', 'false');
   if (complete) {
     input.value += (input.value ? ' ' : '') + await transcribe(language);
-    if (!chat.hidden) input.focus();
+    if (fromKeyboard && !chat.hidden) input.focus({ preventScroll: true });
   }
   sizeInput();
 }
 
 mic.addEventListener('contextmenu', event => event.preventDefault());
+document.addEventListener('selectionchange', () => {
+  const selection = window.getSelection();
+  if (recording !== null && recording !== 'keyboard' && selection?.rangeCount) selection.removeAllRanges();
+});
+for (const name of ['gesturestart', 'gesturechange']) {
+  document.addEventListener(name, event => event.preventDefault(), { passive: false });
+}
+
+// Cancel the native iOS long-press action before WebKit selects nearby text.
+mic.addEventListener('touchstart', event => {
+  event.preventDefault();
+  if (event.touches.length === 1) startRecording(event.changedTouches[0]);
+}, { passive: false });
+for (const name of ['touchend', 'touchcancel']) {
+  mic.addEventListener(name, event => {
+    const identifier = recording?.identifier;
+    if (identifier === undefined || !Array.from(event.changedTouches).some(touch => touch.identifier === identifier)) return;
+    if (event.cancelable) event.preventDefault();
+    void endRecording(name === 'touchend');
+  }, { passive: false });
+}
 mic.addEventListener('pointerdown', event => {
-  if (event.button !== 0 || !event.isPrimary) return;
+  if (event.pointerType === 'touch' || event.button !== 0 || !event.isPrimary) return;
   event.preventDefault();
   mic.setPointerCapture(event.pointerId);
   startRecording(event.pointerId);
