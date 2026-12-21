@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#1a1a1a">
+  <title>AspasIA</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main>
+    <div class="app-screen" id="chat"></div>
+    <div class="app-screen" id="preferences" hidden></div>
+    <dialog id="popup" aria-labelledby="popup-title">
+      <header><h2 id="popup-title"></h2><button class="icon" type="button" data-action="close-popup">×</button></header>
+      <div id="popup-body"></div>
+    </dialog>
+  </main>
+</body>
+</html>
