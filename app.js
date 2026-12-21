@@ -338,7 +338,7 @@ window.addEventListener('resize', sizeInput);
 function startRecording(source) {
   if (recording) return;
   recording = source;
-  form.setAttribute('data-recording', '');
+  form.setAttribute('data-recording', source === 'keyboard' ? 'keyboard' : 'pointer');
   form.querySelector('.voice-mark').hidden = false;
   input.hidden = true;
   mic.setAttribute('aria-pressed', 'true');
@@ -358,10 +358,10 @@ async function endRecording(complete) {
   sizeInput();
 }
 
+mic.addEventListener('contextmenu', event => event.preventDefault());
 mic.addEventListener('pointerdown', event => {
   if (event.button !== 0 || !event.isPrimary) return;
   event.preventDefault();
-  mic.focus();
   mic.setPointerCapture(event.pointerId);
   startRecording(event.pointerId);
 });

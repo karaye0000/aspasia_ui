@@ -106,14 +106,21 @@
 #chat .voice-wave i{display:block;width:2px;flex:none;height:var(--bar);border-radius:8px;background:#d1d1d1;animation:recording-wave .85s ease-in-out infinite alternate;animation-delay:var(--delay)}
 #chat .composer[data-recording]{border-color:#777;background:#232323}
 #chat .composer[data-recording] .send{display:none}
-#chat .composer [data-action=mic]{touch-action:none;user-select:none}
+#chat .composer [data-action=mic]{
+  touch-action:none;
+  user-select:none;
+  -webkit-user-select:none;
+  -webkit-touch-callout:none;
+  -webkit-tap-highlight-color:transparent;
+}
+#chat .composer[data-recording=pointer] [data-action=mic]{outline:none}
 #chat .composer[data-recording] [data-action=mic]{border-radius:50%;min-height:37px;background:#fafafa;color:#151515}
 @keyframes recording-wave{from{transform:scaleY(.5)}to{transform:scaleY(1)}}
 @media(prefers-reduced-motion:reduce){#chat .voice-wave i{animation:none}}
 
 /* The app fills the viewport. Only content columns are constrained. */
 :root{--content:760px;--gutter:clamp(16px,4vw,36px);color-scheme:dark}
-body{background:#1a1a1a}
+body{background:#1a1a1a;touch-action:pan-x pan-y}
 h1,h2,h3,p{margin:0}
 button,textarea,input{font:inherit}
 button{cursor:pointer}
